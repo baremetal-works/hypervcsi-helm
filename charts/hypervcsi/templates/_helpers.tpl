@@ -86,3 +86,49 @@ Licensing:LicenseFilePath. Nothing is mounted when existingSecret is empty.
 {{- end }}
 {{- end }}
 
+{{/*
+Controller replica count (default 2, preserves explicit 0).
+*/}}
+{{- define "hypervcsi.controllerReplicas" -}}
+{{- $r := dig "hypervcsicontroller" "replicas" nil .Values.global -}}
+{{- if eq $r nil -}}
+2
+{{- else -}}
+{{- $r -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Controller pod scheduling: nodeSelector, tolerations, and affinity (defaults to preferred node podAntiAffinity).
+*/}}
+{{- define "hypervcsi.controllerScheduling" -}}
+{{- with .Values.nodeSelector }}
+nodeSelector:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with .Values.tolerations }}
+tolerations:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with (dig "hypervcsicontroller" "affinity" dict .Values.global) }}
+affinity:
+  {{- toYaml . | nindent 2 }}
+{{- else }}
+{{- with .Values.affinity }}
+affinity:
+  {{- toYaml . | nindent 2 }}
+{{- else }}
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app: {{ .Release.Name }}-hypervcsicontroller
+              release: "{{ .Release.Name }}"
+{{- end }}
+{{- end }}
+{{- end }}
+

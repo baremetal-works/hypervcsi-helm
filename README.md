@@ -6,11 +6,11 @@ Hyper-V hosts or cluster shared volumes, managed over PowerShell remoting.
 The chart installs:
 
 - the `CSIDriver` object `eu.nova.csi.hyperv` (`attachRequired: true`, `fsGroupPolicy: File`);
-- the controller Deployment with the provisioner, attacher, resizer and health-monitor sidecars;
+- the controller Deployment (2 replicas by default, node pod anti-affinity, and Lease leader election on the provisioner, attacher, resizer and health-monitor sidecars);
 - the node DaemonSet with the node-driver-registrar;
 - optionally the WinMgmtFramework WebApi (`global.winmgmtframeworkwebapi.enabled`), which talks to the
   Hyper-V hosts. It usually runs outside the cluster; the CSI components reach it at
-  `CsiDriverOptions__ApiUrl`.
+  `K8sHypervServices__Http__ApiUrl`.
 
 ## Images
 
@@ -41,10 +41,13 @@ Values to set (see `charts/hypervcsi/values.yaml`):
 
 | Value | Meaning |
 |---|---|
-| `global.imageTag` | Image tag for all three images, e.g. `v1.1.3` |
+| `global.imageTag` | Image tag for all three images, e.g. `v1.1.24` |
 | `global.imagePullSecrets` | Pull secret for ghcr.io (default `ghcr-regcred`) |
-| `CsiDriverOptions__ApiUrl` (controller and node `environment`) | URL of the WinMgmtFramework WebApi |
-| `CsiDriverOptions__ApiToken` (controller and node `environment`) | API key of the WebApi |
+| `global.hypervcsicontroller.replicas` | Controller replica count (default `2`) |
+| `global.hypervcsicontroller.affinity` | Optional controller pod affinity override (defaults to preferred node `podAntiAffinity`) |
+| `K8sHypervServices__Mode` (controller and node `environment`) | `Http` (delegate to WebApi) or `Direct` (in-pod Hyper-V remoting) |
+| `K8sHypervServices__Http__ApiUrl` (controller and node `environment`) | URL of the WinMgmtFramework WebApi in `Http` mode |
+| `K8sHypervServices__Http__ApiToken` (controller and node `environment`) | API key of the WebApi in `Http` mode |
 | `global.license.existingSecret` | Secret holding the signed license file (`license.lic`) |
 
 ## Chart license and product EULA

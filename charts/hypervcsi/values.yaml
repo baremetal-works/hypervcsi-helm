@@ -35,6 +35,12 @@ global:
         memory: "20Mi"
   hypervcsicontroller:
     enabled: true
+    # Number of controller replicas. CSI sidecars elect leaders via Kubernetes Leases;
+    # 2 replicas provide high availability in both Http and Direct modes.
+    replicas: 2
+    # Optional custom pod affinity/anti-affinity for the controller Deployment.
+    # When empty ({}), the chart adds a preferred podAntiAffinity rule spreading replicas across nodes.
+    affinity: {}
     # Expose the CSI gRPC endpoint over a ClusterIP Service (debug only - it is unauthenticated).
     # Also requires a Kestrel__EndPoints__Http__Url entry in environment.
     exposeGrpcService: false
@@ -120,7 +126,7 @@ global:
   #     --docker-username=<user> --docker-password=<token>
   imagePullSecrets:
     - name: ghcr-regcred
-  imageTag: v1.1.3
+  imageTag: v1.1.24
   svcNamespace: nova-csi
   tlsSecret: ""
   winmgmtframeworkwebapi:
