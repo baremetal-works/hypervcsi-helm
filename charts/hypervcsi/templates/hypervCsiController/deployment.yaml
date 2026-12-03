@@ -9,7 +9,7 @@ metadata:
     release: "{{ .Release.Name }}"
     heritage: "{{ .Release.Service }}"
 spec:
-  replicas: 1
+  replicas: {{ include "hypervcsi.controllerReplicas" . }}
   strategy:
     type: RollingUpdate
   selector:
@@ -26,6 +26,9 @@ spec:
         heritage: "{{ .Release.Service }}"
     spec:
       serviceAccountName: csi-hyperv-controller
+{{- with (include "hypervcsi.controllerScheduling" .) }}
+{{ . | indent 6 }}
+{{- end }}
 
 {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
